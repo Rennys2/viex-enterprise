@@ -408,58 +408,105 @@
 
   <script>
 
+
     /* =========================================
-       ANIMAÇÕES AO ROLAR A PÁGINA
+       ANIMAÇÕES DINÂMICAS AO ROLAR A PÁGINA
     ========================================= */
 
     document.addEventListener("DOMContentLoaded", () => {
 
-      const elementos = document.querySelectorAll(`
-        .hero .eyebrow,
-        .hero h1,
-        .hero .hero-text,
-        .hero .hero-note,
-        .section-heading,
-        .service-card,
-        .portfolio-carousel,
-        .about-image-wrap,
-        .about-section .feature-list,
-        .testimonial-card,
-        .step-card,
-        .accordion-item,
-        .contact-box
-    `);
+      const animacoes = [
 
-      elementos.forEach(elemento => {
-        elemento.classList.add("reveal");
+        // HERO
+        [".hero .eyebrow", "reveal-left"],
+        [".hero h1", "reveal-up"],
+        [".hero .hero-text", "reveal-blur"],
+        [".hero .hero-note", "reveal-diagonal"],
+        [".hero .btn-accent", "reveal-zoom"],
+
+        // SERVIÇOS
+        [".services-section .section-heading", "reveal-rotate"],
+        [".service-card:nth-child(odd)", "reveal-left"],
+        [".service-card:nth-child(even)", "reveal-right"],
+
+        // PORTFÓLIO: NÃO ANIMAR O CARROSSEL
+
+        // SOBRE
+        [".about-image-wrap", "reveal-left"],
+        [".about-section h2", "reveal-right"],
+        [".about-section p", "reveal-up"],
+        [".feature-list > div", "reveal-diagonal"],
+        [".about-section .btn-dark-custom", "reveal-zoom"],
+
+        // DEPOIMENTOS
+        [".testimonials-section .section-heading", "reveal-blur"],
+        [".testimonial-card:nth-child(odd)", "reveal-up"],
+        [".testimonial-card:nth-child(even)", "reveal-zoom"],
+
+        // ETAPAS
+        [".steps-section .section-heading", "reveal-expand"],
+        [".step-card:nth-child(odd)", "reveal-left"],
+        [".step-card:nth-child(even)", "reveal-right"],
+
+        // DÚVIDAS
+        [".accordion-custom .accordion-item", "reveal-up"],
+
+        // CONTATO
+        [".contact-box h2", "reveal-zoom"],
+        [".contact-box p", "reveal-blur"],
+        [".contact-box .btn-accent", "reveal-diagonal"]
+
+      ];
+
+      const elementosAnimados = new Set();
+
+      animacoes.forEach(([seletor, efeito]) => {
+
+        document.querySelectorAll(seletor).forEach((elemento, index) => {
+
+          // Evita aplicar duas animações no mesmo elemento
+          if (elementosAnimados.has(elemento)) return;
+
+          elementosAnimados.add(elemento);
+
+          elemento.classList.add("reveal", efeito);
+
+          // Sequência de entrada
+          elemento.style.transitionDelay =
+            `${(index % 4) * 0.12}s`;
+
+        });
+
       });
+
+      // Observador de rolagem
 
       const observador = new IntersectionObserver((entradas) => {
 
         entradas.forEach(entrada => {
 
+          const elemento = entrada.target;
+
           if (entrada.isIntersecting) {
 
-            entrada.target.classList.add("is-visible");
-            entrada.target.classList.remove("is-exiting");
+            elemento.classList.add("is-visible");
+            elemento.classList.remove("is-exiting");
 
           } else {
 
-            if (entrada.boundingClientRect.top < 0) {
-              entrada.target.classList.add("is-exiting");
-            }
-
-            entrada.target.classList.remove("is-visible");
+            elemento.classList.remove("is-visible");
+            elemento.classList.add("is-exiting");
 
           }
 
         });
 
       }, {
-        threshold: 0.15
+        threshold: 0.15,
+        rootMargin: "0px 0px -40px 0px"
       });
 
-      elementos.forEach(elemento => {
+      elementosAnimados.forEach(elemento => {
         observador.observe(elemento);
       });
 
